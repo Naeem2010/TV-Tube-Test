@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TV Video Test</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #111111;
+      color: #f5f5f5;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 22px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 16px 0;
+      color: #ffffff;
+    }
+    .bar {
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      width: 65%;
+      padding: 14px 16px;
+      font-size: 22px;
+      border: 3px solid #444444;
+      background-color: #222222;
+      color: #ffffff;
+      vertical-align: middle;
+    }
+    button {
+      padding: 14px 24px;
+      font-size: 22px;
+      font-weight: bold;
+      border: 3px solid #00aaff;
+      background-color: #0088cc;
+      color: #ffffff;
+      cursor: pointer;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+    input[type="text"]:focus,
+    button:focus,
+    video:focus {
+      outline: 4px solid #ffcc00;
+      border-color: #ffcc00;
+    }
+    .status {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background-color: #222222;
+      border-left: 6px solid #00aaff;
+      font-size: 20px;
+    }
+    .error {
+      border-left-color: #ff4444;
+      color: #ff9999;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    video {
+      width: 100%;
+      max-height: 540px;
+      background-color: #000000;
+      border: 2px solid #333333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>TV YouTube MP4 Test</h1>
+
+    <form id="vidForm" class="bar" method="get" action="/">
+      <input
+        type="text"
+        id="vInput"
+        name="v"
+        value="{{ video_id }}"
+        placeholder="Enter 11-char ID (e.g. dQw4w9WgXcQ)"
+        autocomplete="off"
+      >
+      <button type="submit" id="loadBtn">Load Video</button>
+    </form>
+
+    <div id="loadingMsg" class="status" style="display: none;">
+      Downloading and preparing MP4 on server... Please wait (15–45 seconds).
+    </div>
+
+    {% if error %}
+      <div class="status error">{{ error }}</div>
+    {% endif %}
+
+    {% if ready %}
+      <div class="status">Playing ID: <strong>{{ video_id }}</strong></div>
+      <video controls autoplay preload="metadata">
+        <source src="/stream/{{ video_id }}.mp4" type="video/mp4">
+        Your browser does not support HTML5 MP4 video.
+      </video>
+    {% endif %}
+  </div>
+
+  <script>
+    // ES5-only JavaScript for Chrome 42 / Vewd compatibility
+    (function () {
+      var form = document.getElementById("vidForm");
+      var input = document.getElementById("vInput");
+      var msg = document.getElementById("loadingMsg");
+
+      function extractId(val) {
+        val = val.replace(/^\s+|\s+$/g, "");
+        var match = val.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        if (match && match[1]) {
+          return match[1];
+        }
+        return val;
+      }
+
+      form.onsubmit = function () {
+        input.value = extractId(input.value);
+        msg.style.display = "block";
+      };
+    })();
+  </script>
+</body>
+</html>
